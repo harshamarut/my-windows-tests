@@ -1,29 +1,34 @@
 name: My Windows PC
+
 on:
-workflow_dispatch:
-push:
+  workflow_dispatch:
+  push:
+
 jobs:
-windows:
-runs-on: windows-latest
-timeout-minutes: 15
-steps:
-- uses: actions/checkout@v7
-- name: Which PC is this?
-run: |
-$os = Get-CimInstance Win32_OperatingSystem
-"$($os.Caption), $([math]::Round($os.TotalVisibleMemorySize / 1MB)) GB memory,
-$env:NUMBER_OF_PROCESSORS processors"
-- name: Build and test my program
-run: python -c "print('Hello from a free Windows PC')"
-- name: Take a picture of the screen
-run: |
-Start-Process notepad; Start-Sleep 5
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-$size = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Size
-$picture = [Drawing.Bitmap]::new($size.Width, $size.Height)
-[Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $size)
-$picture.Save("$PWD\screen.png")
-- uses: actions/upload-artifact@v7
-with:
-name: pictures
-path: screen.png
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Which PC is this?
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          "$($os.Caption), $([math]::Round($os.TotalVisibleMemorySize / 1MB)) GB memory, $env:NUMBER_OF_PROCESSORS processors"
+
+      - name: Build and test my program
+        run: python -c "print('Hello from a free Windows PC')"
+
+      - name: Take a picture of the screen
+        run: |
+          Start-Process notepad; Start-Sleep 5
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $size = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Size
+          $picture = [Drawing.Bitmap]::new($size.Width, $size.Height)
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $size)
+          $picture.Save("$PWD\screen.png")
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pictures
+          path: screen.png
